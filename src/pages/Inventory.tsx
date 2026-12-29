@@ -1,0 +1,34 @@
+import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { ClipboardCheck, PackageMinus, PackagePlus, Pencil, Plus, Trash2 } from 'lucide-react'
+import type { InventoryItem } from '../types'
+import { Badge, Button, DataTable, Empty, FilterBar, IconButton, PageHeader, SearchInput, Select, Stats, Tabs } from '../components/ui'
+import { Name } from '../components/shared'
+import { useDB } from '../store/db'
+import { confirmDialog, run } from '../store/ui'
+import { deleteItem } from '../services/billing'
+import { openDialog } from '../dialogs/open'
+import { byId, itemQty, sum } from '../lib/finance'
+import { addDays, fmtDate, fmtStamp, matches, money, num, today } from '../lib/format'
+import type { Tone } from '../lib/status'
+
+const MV = { purchase: 'شراء', usage: 'صرف', adjust: 'تسوية' } as const
+export const stockState = (qty: number, i: InventoryItem): { key: string; label: string; tone: Tone } => qty <= 0 ? { key: 'out', label: 'نفد', tone: 'red' } : i.expiry && i.expiry < today() ? { key: 'expired', label: 'منتهي الصلاحية', tone: 'red' } : qty <= i.minQty ? { key: 'low', label: 'منخفض', tone: 'amber' } : i.expiry && i.expiry <= addDays(today(), 45) ? { key: 'expiring', label: 'صلاحية قريبة', tone: 'amber' } : { key: 'ok', label: 'متوفر', tone: 'green' }
+export default function Inventory() {
+  const db = useDB(), [sp, setSp] = useSearchParams(), tab = (sp.get('tab') ?? 'items') as 'items' | 'moves', stock = sp.get('stock') ?? '', [q, setQ] = useState(''), [cat, setC] = useState(''), [type, setT] = useState(''), soon = addDays(today(), 45)
+  const list = useMemo(() => db.inventory.map((i) => ({ ...i, qty: itemQty(db, i.id) })), [db])
+  const low = list.filter((i) => i.qty <= i.minQty), exp = list.filter((i) => i.expiry && i.qty > 0 && i.expiry <= soon)
+  const rows = (stock === 'low' ? low : stock === 'expiring' ? exp : list).filter((i) => matches(q, i.name, i.code, i.supplier, i.location) && (!cat || i.category === cat))
+  const moves = db.movements.filter((m) => { const i = byId(db.inventory, m.itemId); return matches(q, i?.name, i?.code, m.note) && (!type || m.type === type) && (!cat || i?.category === cat) })
+  return (
+    <div className="space-y-4">
+      <PageHeader title="المخزون والمستلزمات"><Button variant="outline" icon={PackageMinus} onClick={() => openDialog('stock', { type: 'usage' })}>صرف</Button><Button variant="outline" icon={PackagePlus} onClick={() => openDialog('stock', { type: 'purchase' })}>شراء</Button><Button icon={Plus} onClick={() => openDialog('item', {})}>صنف جديد</Button></PageHeader>
+      <Stats items={[{ label: 'الأصناف', value: num(list.length), onClick: () => setSp({}) }, { label: 'قيمة المخزون', value: money(sum(list, (i) => i.qty * i.price)), note: 'بآخر سعر شراء' }, { label: 'تحت الحد الأدنى', value: num(low.length), tone: 'red', onClick: () => setSp({ stock: 'low' }) }, { label: 'صلاحية خلال 45 يومًا', value: num(exp.length), tone: 'amber', onClick: () => setSp({ stock: 'expiring' }) }]} />
+      <div className="panel overflow-hidden"><Tabs value={tab} onChange={(t) => setSp(t === 'items' ? {} : { tab: t })} options={[['items', 'الأصناف'], ['moves', 'سجل الحركات']]} />
+        <FilterBar><SearchInput className="w-full sm:w-64" value={q} onChange={setQ} placeholder="اسم الصنف أو كوده" /><Select aria-label="التصنيف" placeholder="كل التصنيفات" value={cat} onChange={(e) => setC(e.target.value)} options={[...new Set(db.inventory.map((i) => i.category))].map((c) => [c, c] as const)} />{tab === 'items' ? <Select aria-label="الرصيد" placeholder="كل الأرصدة" value={stock} onChange={(e) => setSp(e.target.value ? { stock: e.target.value } : {})} options={[['low', 'تحت الحد الأدنى'], ['expiring', 'صلاحية قريبة أو منتهية']]} /> : <Select aria-label="النوع" placeholder="كل الحركات" value={type} onChange={(e) => setT(e.target.value)} options={Object.entries(MV)} />}</FilterBar>
+        {tab === 'items' ? <DataTable rows={rows} pageSize={15} onRow={(i) => openDialog('item', { id: i.id })} empty={<Empty title="لا توجد أصناف مطابقة" />} columns={[{ key: 'n', header: 'الصنف', sort: (i) => i.name, cell: (i) => <><b className="block font-medium">{i.name}</b><bdi className="text-[12.5px] font-normal text-faint">{i.code}</bdi></> }, { key: 'c', header: 'التصنيف', sort: (i) => i.category, cell: (i) => i.category }, { key: 'q', header: 'الرصيد', sort: (i) => i.qty / Math.max(1, i.minQty), cell: (i) => <span className="block w-28"><span className="tnum"><b>{num(i.qty)}</b> {i.unit}</span><span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-[#e3eaf1]"><span className="block h-full rounded-full" style={{ width: `${Math.min(100, (i.qty / Math.max(1, i.minQty * 3)) * 100)}%`, background: i.qty <= i.minQty ? '#d0342c' : '#0e9c93' }} /></span><span className="text-[12px] text-faint">الحد الأدنى {num(i.minQty)}</span></span> }, { key: 'p', header: 'سعر الشراء', end: true, sort: (i) => i.price, cell: (i) => money(i.price) }, { key: 's', header: 'المورد', cell: (i) => i.supplier || '—' }, { key: 'e', header: 'الصلاحية', sort: (i) => i.expiry || '9', cell: (i) => fmtDate(i.expiry) }, { key: 'l', header: 'المكان', cell: (i) => i.location || '—' }, { key: 'st', header: 'الحالة', cell: (i) => <Badge meta={stockState(i.qty, i)} /> }]}
+          actions={(i) => <><IconButton icon={PackagePlus} label="شراء" onClick={() => openDialog('stock', { type: 'purchase', itemId: i.id })} /><IconButton icon={PackageMinus} label="صرف" onClick={() => openDialog('stock', { type: 'usage', itemId: i.id })} /><IconButton icon={ClipboardCheck} label="تسوية جرد" onClick={() => openDialog('stock', { type: 'adjust', itemId: i.id })} /><IconButton icon={Pencil} label="تعديل" onClick={() => openDialog('item', { id: i.id })} /><IconButton icon={Trash2} label="حذف" tone="danger" onClick={async () => { if (await confirmDialog({ title: `حذف ${i.name}؟`, body: 'يُحذف الصنف وكل سجل حركاته. مصروفات الشراء المسجلة تبقى في الحسابات.', confirm: 'حذف الصنف', danger: true })) run(() => deleteItem(i.id), 'تم حذف الصنف') }} /></>} />
+          : <DataTable rows={moves} pageSize={15} sort={['at', 'desc']} empty={<Empty title="لا توجد حركات مطابقة" />} columns={[{ key: 'i', header: 'الصنف', cell: (m) => <b className="font-medium">{byId(db.inventory, m.itemId)?.name}</b> }, { key: 't', header: 'النوع', cell: (m) => MV[m.type] }, { key: 'd', header: 'الكمية', end: true, sort: (m) => m.delta, cell: (m) => <b className={m.delta < 0 ? 'text-[#a32016]' : 'text-[#1d6636]'}><bdi dir="ltr">{m.delta > 0 ? '+' : ''}{m.delta}</bdi></b> }, { key: 'at', header: 'الوقت', sort: (m) => m.at, cell: (m) => fmtStamp(m.at) }, { key: 'p', header: 'المريض', cell: (m) => m.patientId ? <Name of="patients" id={m.patientId} /> : '—' }, { key: 'e', header: 'الموظف', cell: (m) => <Name of="employees" id={m.employeeId} /> }, { key: 'n', header: 'ملاحظات', cell: (m) => m.note || '—' }]} />}</div>
+    </div>
+  )
+}
