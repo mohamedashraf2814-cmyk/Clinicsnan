@@ -1,6 +1,6 @@
-import type { ClinicSettings, DB, Employee, ID } from '../types'
+import type { ClinicSettings, DB, Employee, ID, MessageLog } from '../types'
 import { byId, itemQty, outstandingInvoices, shiftSummary } from '../lib/finance'
-import { addDays, daysBetween, fmtDate, money, num, today, uid } from '../lib/format'
+import { addDays, daysBetween, fmtDate, money, now, num, plural, today, uid } from '../lib/format'
 import { commit, find, getDB, log } from '../store/db'
 
 export const saveSettings = (p: Partial<ClinicSettings>) => commit((d) => { Object.assign(d.settings, p); log(d, 'settings', 'تحديث إعدادات العيادة', '/settings') })
@@ -34,6 +34,12 @@ export const deleteEmployee = (id: ID) => {
   if (linked) throw new Error('الموظف مرتبط بسجلات سابقة. يمكنك إيقافه بدل حذفه.')
   commit((d) => { d.employees = d.employees.filter((x) => x.id !== id) })
 }
+const MESSAGE: Record<MessageLog['kind'], string> = { hello: 'محادثة', invoice: 'فاتورة', payment: 'إيصال', appointment: 'تذكير موعد', followUp: 'متابعة', care: 'اطمئنان', due: 'تذكير بمستحقات', lab: 'تركيبة جاهزة' }
+export const recordMessage = (patientId: ID, kind: MessageLog['kind'], refId: ID) => commit((d) => {
+  d.messages.push({ id: uid('ms'), patientId, kind, refId, at: now(), employeeId: d.currentUserId })
+  if (d.messages.length > 1500) d.messages.splice(0, d.messages.length - 1500)
+  log(d, 'appointment', `واتساب (${MESSAGE[kind]}) إلى ${find(d.patients, patientId).name}`, `/patients/${patientId}`)
+})
 export const markRead = (ids: string[]) => commit((d) => { d.readNotifications = [...new Set([...d.readNotifications, ...ids])].slice(-300) })
 
 export interface Notice { id: string; tone: 'red' | 'amber' | 'blue'; title: string; body: string; link: string }
@@ -50,6 +56,8 @@ export function notices(db: DB): Notice[] {
     if (i.expiry && q > 0 && i.expiry <= addDays(T, 45)) out.push({ id: `exp-${i.id}`, tone: i.expiry < T ? 'red' : 'amber', title: `${i.expiry < T ? 'انتهت صلاحية' : 'صلاحية قريبة'}: ${i.name}`, body: fmtDate(i.expiry), link: '/inventory?stock=expiring' })
   }
   for (const c of db.labCases) if (c.expectedAt && c.expectedAt < T && ['sent', 'in_progress'].includes(c.status)) out.push({ id: `lab-${c.id}`, tone: 'amber', title: `تأخر المعمل: ${c.number}`, body: `${byId(db.patients, c.patientId)?.name}، متأخرة ${daysBetween(c.expectedAt, T)} يوم`, link: '/lab' })
+  const remind = db.appointments.filter((a) => a.date === addDays(T, 1) && a.status === 'confirmed' && !db.messages.some((m) => m.kind === 'appointment' && m.refId === a.id)).length
+  if (remind) out.push({ id: `remind-${T}`, tone: 'blue', title: 'تذكير مواعيد الغد', body: `${plural(remind, ['موعد واحد لم يُذكَّر صاحبه', 'موعدان لم يُذكَّر أصحابهما', 'مواعيد لم يُذكَّر أصحابها', 'موعدًا لم يُذكَّر أصحابها'])} على واتساب`, link: '/followups' })
   const late = outstandingInvoices(db).filter((x) => x.inv.dueDate < T)
   if (late.length) out.push({ id: `late-${late.length}`, tone: 'blue', title: 'فواتير تجاوزت موعد الاستحقاق', body: `${late.length} فاتورة بإجمالي ${money(late.reduce((a, x) => a + x.t.remaining, 0))}`, link: '/billing?status=overdue' })
   return out

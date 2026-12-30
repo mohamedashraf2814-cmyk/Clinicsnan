@@ -5,6 +5,8 @@ import type { AppointmentStatus, Employee, ID, Patient, Role } from '../types'
 import type { DialogProps } from './open'
 import { openDialog } from './open'
 import { Alert, Button, Check2, Combo, Dl, Field, FormModal, Input, Modal, NumberInput, Row, Select, Segmented, TagInput, Textarea, cx } from '../components/ui'
+import { WhatsApp } from '../components/WhatsApp'
+import { MSG } from '../lib/whatsapp'
 import { useDB } from '../store/db'
 import { confirmDialog, run } from '../store/ui'
 import { createPatient, emptyPatient, samePhone, updatePatient, type PatientInput } from '../services/patients'
@@ -139,7 +141,7 @@ export function AppointmentView({ id, onClose }: D<'appointmentView'>) {
       ]} />
       {!!p?.allergies.length && <Alert tone="red" className="mt-3">حساسية من: {p.allergies.join('، ')}</Alert>}
       <Row><Field label="الغرفة" className="mt-3"><Select value={a.roomId} onChange={(e) => patchAppointment(id, { roomId: e.target.value })} options={db.settings.rooms.map((r) => [r.id, r.name] as const)} /></Field><Field label="ملاحظات الاستقبال" className="mt-3"><Input defaultValue={a.receptionNotes} onBlur={(e) => e.target.value !== a.receptionNotes && patchAppointment(id, { receptionNotes: e.target.value })} /></Field></Row>
-      <div className="mt-4 flex flex-wrap gap-2"><Button size="sm" variant="outline" icon={FolderOpen} onClick={() => { onClose(); nav(`/patients/${a.patientId}`) }}>ملف المريض</Button>
+      <div className="mt-4 flex flex-wrap gap-2">{live && <WhatsApp size="sm" label="تذكير واتساب" patientId={a.patientId} kind="appointment" refId={id} text={() => MSG.appointment(db, a)} />}<Button size="sm" variant="outline" icon={FolderOpen} onClick={() => { onClose(); nav(`/patients/${a.patientId}`) }}>ملف المريض</Button>
         {inv ? <Button size="sm" variant="outline" icon={Printer} onClick={() => { onClose(); nav(`/billing/${inv.id}`) }}>الفاتورة {inv.number}</Button> : <Button size="sm" variant="outline" icon={Receipt} onClick={() => { onClose(); openDialog('invoice', { patientId: a.patientId, dentistId: a.dentistId, appointmentId: id }) }}>إصدار فاتورة</Button>}
         <Button size="sm" variant="outline" icon={CalendarClock} onClick={() => { onClose(); openDialog('appointment', { patientId: a.patientId, dentistId: a.dentistId, date: addDays(today(), 7) }) }}>حجز متابعة</Button></div>
     </Modal>

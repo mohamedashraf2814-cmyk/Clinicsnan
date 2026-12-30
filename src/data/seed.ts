@@ -9,6 +9,7 @@ import { employees, inventorySeed, settings, treatments } from './catalog'
 
 /**
  * بيانات تجريبية مولَّدة بالكامل. الأسماء تركيبات عشوائية وأرقام الهواتف وهمية.
+ * الهواتف تبدأ بـ 019 (غير مخصصة للموبايل) حتى لا تصل رسالة تجريبية لشخص حقيقي.
  * كل رقم في لوحة المتابعة والتقارير يُحسب من هذه السجلات.
  */
 const HISTORY_DAYS = 62
@@ -97,14 +98,14 @@ export function createSeed(reference = new Date()): DB {
     const chronic = !child && age > 42 && R.chance(0.4) ? [R.pick(['السكري', 'ضغط الدم المرتفع', 'أمراض القلب'])] : []
     const allergies = R.chance(0.12) ? [R.pick(['البنسلين', 'اللاتكس', 'الأسبرين'])] : []
     const p: Patient = {
-      id: id('pt'), number: seq('patient', 'P'), name, phone: `0100000${String(1000 + n)}`, phone2: R.chance(0.2) ? `0100000${String(3000 + n)}` : '',
+      id: id('pt'), number: seq('patient', 'P'), name, phone: `0190000${String(1000 + n)}`, phone2: R.chance(0.2) ? `0190000${String(3000 + n)}` : '',
       gender: female ? 'female' : 'male', birthDate: addDays(`${Number(T.slice(0, 4)) - age}-01-01`, R.int(0, 360) - 365), address: R.pick(AREAS), registeredAt: d > T ? T : d,
       medicalHistory: chronic.length ? 'متابع مع طبيب باطنة' : '', allergies, chronic,
       medications: chronic.includes('السكري') ? 'علاج منتظم للسكري' : chronic.length ? 'علاج منتظم للضغط' : '',
       previousDental: R.chance(0.35) ? R.pick(['حشوات سابقة', 'خلع ضرس العقل', 'تقويم سابق', 'تركيبات قديمة']) : '',
       clinicalNotes: chronic.length ? 'يُراجع قياس اليوم قبل أي إجراء جراحي' : '',
       emergencyName: child ? 'ولي الأمر' : R.chance(0.5) ? `${R.pick(MALE)} ${name.split(' ').at(-1)}` : '',
-      emergencyPhone: child || R.chance(0.5) ? `0100000${String(4000 + n)}` : '',
+      emergencyPhone: child || R.chance(0.5) ? `0190000${String(4000 + n)}` : '',
     }
     patients.push(p)
     return p
@@ -402,7 +403,7 @@ export function createSeed(reference = new Date()): DB {
 
   const db: DB = {
     version: 1, currentUserId: 'em_admin', counters: {}, settings: structuredClone(settings), patients, appointments, employees: structuredClone(employees), treatments: structuredClone(treatments), plans, visits, teeth, prescriptions,
-    attachments: [], invoices, payments, shifts, transactions, expenses, inventory, movements, labCases, activity: [], readNotifications: [],
+    attachments: [], invoices, payments, shifts, transactions, expenses, inventory, movements, labCases, activity: [], messages: [], readNotifications: [],
   }
 
   // ─── صرف عمولات الشهر السابق من البنك ───

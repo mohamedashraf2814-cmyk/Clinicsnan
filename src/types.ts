@@ -360,6 +360,16 @@ export interface ActivityLog {
   link?: string
 }
 
+/** سجل فتح واتساب للمريض؛ لا يعني أن الرسالة أُرسلت فعلًا */
+export interface MessageLog {
+  id: ID
+  patientId: ID
+  kind: 'hello' | 'invoice' | 'payment' | 'appointment' | 'followUp' | 'care' | 'due' | 'lab'
+  refId: ID
+  at: Stamp
+  employeeId: ID
+}
+
 export interface DB {
   version: number
   currentUserId: ID
@@ -383,5 +393,6 @@ export interface DB {
   movements: InventoryMovement[]
   labCases: LaboratoryCase[]
   activity: ActivityLog[]
+  messages: MessageLog[]
   readNotifications: string[]
 }

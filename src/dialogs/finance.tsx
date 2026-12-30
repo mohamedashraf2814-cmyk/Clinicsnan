@@ -6,6 +6,8 @@ import type { DialogProps } from './open'
 import { openDialog } from './open'
 import { DentistSelect, PatientPicker } from './people'
 import { Alert, Button, Check2, Dl, Empty, Field, FormModal, IconButton, Input, Modal, NumberInput, Roll, Row, Segmented, Select, Textarea, cx } from '../components/ui'
+import { WhatsApp } from '../components/WhatsApp'
+import { MSG } from '../lib/whatsapp'
 import { SuccessMark } from '../components/SuccessMark'
 import { TeethPicker } from '../components/Odontogram'
 import { useDB } from '../store/db'
@@ -44,7 +46,7 @@ export function PaymentForm({ invoiceId, onClose, refund }: { invoiceId: ID; onC
   if (!inv || !t) return null
   const p = byId(db.patients, inv.patientId), pay = byId(db.payments, paid ?? undefined)
   if (pay) return (
-    <Modal size="sm" title={refund ? 'تم تسجيل الاسترداد' : 'تم تسجيل الدفعة'} onClose={onClose} footer={<><Button variant="outline" onClick={onClose}>تم</Button><Button icon={Printer} onClick={() => { onClose(); printDoc(`إيصال ${pay.number}`, <ReceiptDoc pay={pay} />) }}>طباعة الإيصال</Button></>}>
+    <Modal size="sm" title={refund ? 'تم تسجيل الاسترداد' : 'تم تسجيل الدفعة'} onClose={onClose} footer={<><Button variant="outline" onClick={onClose}>تم</Button><WhatsApp label="إرسال الإيصال" patientId={pay.patientId} kind="payment" refId={pay.id} text={() => MSG.payment(db, pay)} /><Button variant="outline" icon={Printer} onClick={() => { onClose(); printDoc(`إيصال ${pay.number}`, <ReceiptDoc pay={pay} />) }}>طباعة الإيصال</Button></>}>
       <SuccessMark />
       <p className="text-center text-[30px] font-bold"><Roll>{money(pay.amount)}</Roll></p>
       <Dl className="mt-3" rows={[['المريض', p?.name], ['رقم الإيصال', pay.number], ['طريقة الدفع', METHOD[pay.method]], ['المتبقي على الفاتورة', money(t.remaining)]]} />

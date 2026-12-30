@@ -8,5 +8,5 @@ export const createEmpty = (): DB => ({
   employees: [{ id: 'em_owner', name: 'مدير العيادة', role: 'admin', phone: '', email: '', active: true, schedule: { days: [6, 0, 1, 2, 3, 4], from: '10:00', to: '22:00' } }],
   treatments: structuredClone(treatments),
   patients: [], appointments: [], plans: [], visits: [], teeth: [], prescriptions: [], attachments: [], invoices: [], payments: [], shifts: [], transactions: [], expenses: [],
-  inventory: [], movements: [], labCases: [], activity: [], readNotifications: [],
+  inventory: [], movements: [], labCases: [], activity: [], messages: [], readNotifications: [],
 })

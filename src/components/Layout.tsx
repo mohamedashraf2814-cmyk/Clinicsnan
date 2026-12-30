@@ -12,6 +12,7 @@ import { openDialog } from '../dialogs/open'
 import { applyUpdate, install, isIOS, usePWA } from '../pwa'
 import { IS_PREVIEW } from '../lib/env'
 import { shiftSummary } from '../lib/finance'
+import { BRAND } from '../lib/brand'
 import { matches, money } from '../lib/format'
 import { ROLE } from '../lib/status'
 import { Mark } from './Mark'
@@ -52,7 +53,7 @@ function Sidebar({ mini, onNavigate }: { mini?: boolean; onNavigate?: () => void
   const user = useCurrentUser(), { clinicName } = useDB().settings, ref = useRef<HTMLElement>(null), pill = usePill(ref, [useLocation().pathname, user.role, mini])
   return (
     <div className="flex h-full flex-col bg-navy text-white">
-      <Link to={homeOf(user.role)} onClick={onNavigate} className="flex h-16 shrink-0 items-center gap-3 px-4"><Mark size={38} bare /><span className={cx('min-w-0', mini && 'hidden')}><b className="block text-[19px] leading-tight">نواجذ</b><span className="block truncate text-[12.5px] text-[#a9bfd8]">{clinicName}</span></span></Link>
+      <Link to={homeOf(user.role)} onClick={onNavigate} className="flex h-16 shrink-0 items-center gap-3 px-4"><Mark size={38} bare /><span className={cx('min-w-0', mini && 'hidden')}><b className="block text-[16px] leading-snug">{clinicName || BRAND}</b></span></Link>
       <nav ref={ref} aria-label="القائمة الرئيسية" className="relative flex-1 overflow-y-auto px-2.5 pb-4 [scrollbar-color:#2a4a72_transparent] [scrollbar-width:thin]">
         <span aria-hidden className="nav-pill" style={pill} />
         {navFor(user.role).map((g) => (

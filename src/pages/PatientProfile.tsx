@@ -4,6 +4,8 @@ import { AlertTriangle, CalendarPlus, FileText, FlaskConical, Pencil, Phone, Pil
 import type { Patient } from '../types'
 import { Alert, Avatar, Badge, Button, DataTable, Dl, Empty, IconButton, Modal, Panel, Progress, Select, Stats, Tabs } from '../components/ui'
 import { apptColumns, InvoiceActions, Name, PaymentActions, useInvoiceColumns, usePaymentColumns } from '../components/shared'
+import { WhatsApp } from '../components/WhatsApp'
+import { MSG } from '../lib/whatsapp'
 import { Odontogram } from '../components/Odontogram'
 import { useCurrentUser, useDB } from '../store/db'
 import { confirmDialog, printDoc, run, toast } from '../store/ui'
@@ -40,7 +42,7 @@ export default function PatientProfile() {
           <Avatar name={p.name} size={60} />
           <div className="min-w-52 flex-1"><div className="flex flex-wrap items-center gap-2"><h1 className="text-[22px] leading-tight font-bold">{p.name}</h1><Badge meta={PATIENT[patientStatus(db, id)]} /></div>
             <p className="tnum mt-1 text-soft">{p.number}&rlm;، {p.gender === 'male' ? 'ذكر' : 'أنثى'}، {fmtAge(p.birthDate)}</p><a href={`tel:${p.phone}`} className="tnum mt-1 inline-flex items-center gap-1.5 text-brand"><Phone size={14} /><bdi dir="ltr">{p.phone}</bdi></a></div>
-          <div className="flex flex-wrap gap-2"><Button variant="outline" icon={Pencil} onClick={() => openDialog('patient', { id })}>تعديل</Button><Button variant="outline" icon={CalendarPlus} onClick={() => openDialog('appointment', { patientId: id })}>حجز موعد</Button>{canOpen(user.role, '/clinical') && <Button variant="teal" icon={Stethoscope} onClick={newVisit}>زيارة جديدة</Button>}</div>
+          <div className="flex flex-wrap gap-2"><WhatsApp patientId={id} kind="hello" refId={id} text={() => MSG.hello(db, p)} /><Button variant="outline" icon={Pencil} onClick={() => openDialog('patient', { id })}>تعديل</Button><Button variant="outline" icon={CalendarPlus} onClick={() => openDialog('appointment', { patientId: id })}>حجز موعد</Button>{canOpen(user.role, '/clinical') && <Button variant="teal" icon={Stethoscope} onClick={newVisit}>زيارة جديدة</Button>}</div>
         </div>
         {(!!p.allergies.length || !!p.chronic.length || p.clinicalNotes) && <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-3">{p.allergies.map((a) => <span key={a} className="flex items-center gap-1.5 rounded-full bg-[#fce8e6] px-3 py-1 text-[13.5px] font-semibold text-[#a32016]"><AlertTriangle size={14} />حساسية: {a}</span>)}{p.chronic.map((a) => <span key={a} className="rounded-full bg-[#fdf0d9] px-3 py-1 text-[13.5px] font-medium text-[#8a5205]">{a}</span>)}{p.clinicalNotes && <span className="text-[13.5px] text-soft">{p.clinicalNotes}</span>}</div>}
       </section>

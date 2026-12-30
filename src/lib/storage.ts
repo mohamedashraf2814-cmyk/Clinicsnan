@@ -29,7 +29,7 @@ export const storage = {
   load(): DB | null {
     const raw = driver.read()
     if (!raw) return null
-    try { return JSON.parse(raw) as DB } catch { return null }
+    try { const db = JSON.parse(raw) as DB; db.messages ??= []; return db } catch { return null }
   },
   save(db: DB): { ok: boolean } {
     try { driver.write(JSON.stringify(db)); return { ok: true } } catch { return { ok: false } }

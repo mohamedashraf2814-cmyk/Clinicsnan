@@ -12,6 +12,7 @@ import { openDialog } from '../dialogs/open'
 import { ShiftDoc } from '../print/docs'
 import { homeOf } from '../nav'
 import { shiftSummary } from '../lib/finance'
+import { BRAND } from '../lib/brand'
 import { fmtDate, fmtTime, fmtWeekday, money, timeOf, today } from '../lib/format'
 
 type Phase = 'closed' | 'opening' | 'closing' | 'gone'
@@ -57,7 +58,7 @@ export function Gate({ phase, ready }: { phase: Phase; ready: boolean }) {
       <div className="gate-upper absolute inset-0">
         <Jaw size={size} lit={lit} spread={spread} />
         <div className="absolute inset-x-0 top-0 flex flex-col items-center justify-center px-5 text-center" style={{ height: size.seam - m.toothH - m.gum - m.depth * 0.25 }}>
-          <div className="flex items-center gap-2.5 text-[#a9c4de]"><Mark size={30} bare />{clinicName || 'نواجذ'}</div>
+          <div className="flex items-center gap-2.5 text-[#a9c4de]"><Mark size={30} bare />{clinicName || BRAND}</div>
           <h1 className="mt-1.5 text-[27px] leading-tight font-bold sm:text-[42px]">{ready ? `${greeting(now.getHours())} يا ${firstName(user.name)}` : 'أهلًا بك في عيادتك'}</h1>
           <p className="mt-1 text-[#a9c4de] sm:text-[17px]">{ready ? `${fmtWeekday(today())} ${fmtDate(today())}، ${fmtTime(`${now.getHours()}:${now.getMinutes()}`)}` : 'خطوتان ونبدأ العمل'}</p>
         </div>
@@ -110,9 +111,9 @@ function ShiftStart({ light, all, shine }: { light: (n: number) => void; all: nu
 const blank = { name: '', specialty: '', fee: 300 as number | '', rate: 30 as number | '' }
 function Setup({ light, all }: { light: (n: number) => void; all: number }) {
   const [step, setStep] = useState<1 | 2>(1), [tried, setTried] = useState(false)
-  const [f, set] = useState({ clinicName: '', owner: '', phone: '', rooms: '2' }), [docs, setDocs] = useState([{ ...blank }])
+  const [f, set] = useState({ clinicName: BRAND, owner: '', phone: '', rooms: '2' }), [docs, setDocs] = useState([{ ...blank }])
   const named = docs.filter((d) => d.name.trim())
-  useEffect(() => light(1 + (f.clinicName.trim() ? 1 : 0) + (f.owner.trim() ? 1 : 0) + (step === 2 && named.length ? all : 0)), [f, step, named.length, all])
+  useEffect(() => light(1 + (f.owner.trim() ? 2 : 0) + (step === 2 && named.length ? all : 0)), [f, step, named.length, all])
   const upd = (n: number, p: Partial<(typeof docs)[number]>) => setDocs(docs.map((d, i) => (i === n ? { ...d, ...p } : d)))
   const submit = () => {
     setTried(true)

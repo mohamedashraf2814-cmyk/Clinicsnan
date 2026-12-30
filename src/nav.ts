@@ -1,4 +1,4 @@
-import { BarChart3, Boxes, CalendarDays, ClipboardList, Clock4, ConciergeBell, FlaskConical, LayoutDashboard, ReceiptText, Settings, Smile, Stethoscope, Tags, UserRoundCog, UsersRound, Wallet } from 'lucide-react'
+import { BarChart3, Boxes, CalendarDays, ClipboardList, Clock4, ConciergeBell, FlaskConical, LayoutDashboard, MessageCircle, ReceiptText, Settings, Smile, Stethoscope, Tags, UserRoundCog, UsersRound, Wallet } from 'lucide-react'
 import type { Icon } from './components/ui'
 import type { Role } from './types'
 
@@ -7,6 +7,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
   { group: 'التشغيل اليومي', items: [
     { to: '/', label: 'الرئيسية', icon: LayoutDashboard }, { to: '/reception', label: 'الاستقبال', icon: ConciergeBell },
     { to: '/appointments', label: 'المواعيد', icon: CalendarDays }, { to: '/patients', label: 'المرضى', icon: UsersRound },
+    { to: '/followups', label: 'المتابعات', icon: MessageCircle },
   ] },
   { group: 'العيادة', items: [
     { to: '/clinical', label: 'الملف الطبي', icon: Stethoscope }, { to: '/odontogram', label: 'مخطط الأسنان', icon: Smile },
@@ -21,10 +22,10 @@ export const NAV: { group: string; items: NavItem[] }[] = [
   ] },
 ]
 const ACCESS: Partial<Record<Role, string[]>> = {
-  dentist: ['/', '/appointments', '/patients', '/clinical', '/odontogram', '/plans', '/services', '/lab', '/staff'],
-  assistant: ['/reception', '/appointments', '/patients', '/clinical', '/odontogram', '/lab', '/inventory'],
-  receptionist: ['/reception', '/', '/appointments', '/patients', '/services', '/billing', '/shifts', '/lab'],
-  accountant: ['/', '/billing', '/shifts', '/accounting', '/services', '/lab', '/inventory', '/reports'],
+  dentist: ['/', '/appointments', '/followups', '/patients', '/clinical', '/odontogram', '/plans', '/services', '/lab', '/staff'],
+  assistant: ['/reception', '/appointments', '/followups', '/patients', '/clinical', '/odontogram', '/lab', '/inventory'],
+  receptionist: ['/reception', '/', '/appointments', '/followups', '/patients', '/services', '/billing', '/shifts', '/lab'],
+  accountant: ['/', '/followups', '/billing', '/shifts', '/accounting', '/services', '/lab', '/inventory', '/reports'],
 }
 /** محاكاة صلاحيات في الواجهة فقط، وليست حماية فعلية للبيانات */
 export const canOpen = (role: Role, path: string) => { const a = ACCESS[role]; return !a || a.includes(`/${path.split('/')[1] ?? ''}`) }

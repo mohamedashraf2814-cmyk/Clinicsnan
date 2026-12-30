@@ -1,11 +1,12 @@
+import { BRAND } from '../lib/brand'
 import type { ClinicSettings, Employee, Treatment } from '../types'
 import { COMMISSION_CATEGORY, LAB_CATEGORY, METHODS, SUPPLIES_CATEGORY } from '../lib/status'
 
 export const settings: ClinicSettings = {
-  clinicName: 'مركز نواجذ لطب الأسنان',
+  clinicName: BRAND,
   logo: '',
   address: 'عنوان تجريبي: شارع النيل، القاهرة',
-  phone: '0100 000 0000',
+  phone: '0190 000 0000',
   currency: 'EGP',
   dateFormat: 'long',
   hours: { from: '10:00', to: '22:00', closedDays: [] },
@@ -47,7 +48,7 @@ export const treatments: Treatment[] = [
 ]
 
 const staff = (id: string, name: string, role: Employee['role'], n: number, days: number[], from: string, to: string, extra: Partial<Employee> = {}): Employee =>
-  ({ id, name, role, phone: `0100000${String(5000 + n)}`, email: `${id.replace('em_', '')}@nawajez.example`, active: true, schedule: { days, from, to }, ...extra })
+  ({ id, name, role, phone: `0190000${String(5000 + n)}`, email: `${id.replace('em_', '')}@harraniya.example`, active: true, schedule: { days, from, to }, ...extra })
 
 const dentist = (id: string, name: string, n: number, specialty: string, room: string, days: number[], from: string, to: string, fee: number, rate: number) =>
   staff(id, name, 'dentist', n, days, from, to, { specialty, roomIds: [room], consultationFee: fee, commissionRate: rate })

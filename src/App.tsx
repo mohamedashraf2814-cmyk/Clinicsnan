@@ -13,6 +13,7 @@ const Reception = lazy(() => import('./pages/Reception'))
 const Patients = lazy(() => import('./pages/Patients'))
 const PatientProfile = lazy(() => import('./pages/PatientProfile'))
 const Appointments = lazy(() => import('./pages/Appointments'))
+const FollowUps = lazy(() => import('./pages/FollowUps'))
 const Staff = lazy(() => import('./pages/Staff'))
 const StaffProfile = lazy(() => import('./pages/Staff').then((m) => ({ default: m.StaffProfile })))
 const Clinical = lazy(() => import('./pages/Clinical'))
@@ -50,6 +51,7 @@ function Shell() {
       <Route path="/reception" element={<Reception />} />
       <Route path="/patients" element={<Patients />} /><Route path="/patients/:id" element={<PatientProfile />} />
       <Route path="/appointments" element={<Appointments />} />
+      <Route path="/followups" element={<FollowUps />} />
       <Route path="/staff" element={<Staff />} /><Route path="/staff/:id" element={<StaffProfile />} />
       <Route path="/clinical" element={<Clinical />} /><Route path="/clinical/:id" element={<VisitPage />} />
       <Route path="/odontogram" element={<OdontogramPage />} />

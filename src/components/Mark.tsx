@@ -1,4 +1,4 @@
-/** شعار نواجذ: ضرس بجذرين يكوّن قوس ابتسامة */
+/** الشعار: ضرس بجذرين يكوّن قوس ابتسامة */
 export const Mark = ({ size = 36, bare }: { size?: number; bare?: boolean }) => (
   <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden className="shrink-0">
     {!bare && <rect width="64" height="64" rx="16" fill="#0b2545" />}

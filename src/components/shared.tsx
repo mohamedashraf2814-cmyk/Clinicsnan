@@ -8,6 +8,8 @@ import { fmtStamp, fmtTime, fromMin, money, relDay, toMin } from '../lib/format'
 import { APPT, INVOICE, METHOD } from '../lib/status'
 import { openDialog } from '../dialogs/open'
 import { InvoiceDoc, ReceiptDoc } from '../print/docs'
+import { MSG } from '../lib/whatsapp'
+import { WhatsApp } from './WhatsApp'
 import { Avatar, Badge, IconButton, cx, type Column } from './ui'
 
 export const PatientCell = ({ id, link }: { id: ID; link?: boolean }) => {
@@ -40,8 +42,8 @@ export const useInvoiceColumns = (patient = true): Column<Invoice>[] => {
   ]
 }
 export const InvoiceActions = ({ inv }: { inv: Invoice }) => {
-  const t = invoiceTotals(useDB(), inv)
-  return <>{t.remaining > 0 && <IconButton icon={Wallet} label="تسجيل دفعة" onClick={() => openDialog('payment', { invoiceId: inv.id })} />}{t.paid > 0 && !inv.cancelled && <IconButton icon={Undo2} label="استرداد" onClick={() => openDialog('refund', { invoiceId: inv.id })} />}<IconButton icon={Printer} label="طباعة الفاتورة" onClick={() => printDoc(inv.number, <InvoiceDoc inv={inv} />)} /></>
+  const db = useDB(), t = invoiceTotals(db, inv)
+  return <>{!inv.cancelled && <WhatsApp icon label="إرسال الفاتورة" patientId={inv.patientId} kind="invoice" refId={inv.id} text={() => MSG.invoice(db, inv)} />}{t.remaining > 0 && <IconButton icon={Wallet} label="تسجيل دفعة" onClick={() => openDialog('payment', { invoiceId: inv.id })} />}{t.paid > 0 && !inv.cancelled && <IconButton icon={Undo2} label="استرداد" onClick={() => openDialog('refund', { invoiceId: inv.id })} />}<IconButton icon={Printer} label="طباعة الفاتورة" onClick={() => printDoc(inv.number, <InvoiceDoc inv={inv} />)} /></>
 }
 export const usePaymentColumns = (patient = true): Column<Payment>[] => {
   const db = useDB()
@@ -54,4 +56,4 @@ export const usePaymentColumns = (patient = true): Column<Payment>[] => {
     { key: 'a', header: 'المبلغ', end: true, sort: (p) => (p.kind === 'refund' ? -p.amount : p.amount), cell: (p) => <b className={p.kind === 'refund' ? 'text-[#a32016]' : ''}>{money(p.kind === 'refund' ? -p.amount : p.amount)}</b> },
   ]
 }
-export const PaymentActions = ({ pay }: { pay: Payment }) => <IconButton icon={Printer} label="طباعة الإيصال" onClick={() => printDoc(pay.number, <ReceiptDoc pay={pay} />)} />
+export const PaymentActions = ({ pay }: { pay: Payment }) => { const db = useDB(); return <><WhatsApp icon label="إرسال الإيصال" patientId={pay.patientId} kind="payment" refId={pay.id} text={() => MSG.payment(db, pay)} /><IconButton icon={Printer} label="طباعة الإيصال" onClick={() => printDoc(pay.number, <ReceiptDoc pay={pay} />)} /></> }

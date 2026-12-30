@@ -36,5 +36,5 @@ export function parseBackup(text: string): { db: DB } | { errors: string[] } {
   if (db.movements.some((p) => !items.has(p.itemId))) errors.push('حركات مخزون تشير إلى صنف غير موجود')
   if (!db.employees.length) errors.push('لا يوجد موظفون في النسخة')
   if (errors.length) return { errors }
-  return { db: { ...db, counters: db.counters ?? {}, readNotifications: db.readNotifications ?? [], currentUserId: db.employees.some((e) => e.id === db.currentUserId) ? db.currentUserId : db.employees[0].id, settings: { ...defaults, ...db.settings, prefs: { ...defaults.prefs, ...db.settings.prefs }, hours: { ...defaults.hours, ...db.settings.hours } } } }
+  return { db: { ...db, counters: db.counters ?? {}, messages: db.messages ?? [], readNotifications: db.readNotifications ?? [], currentUserId: db.employees.some((e) => e.id === db.currentUserId) ? db.currentUserId : db.employees[0].id, settings: { ...defaults, ...db.settings, prefs: { ...defaults.prefs, ...db.settings.prefs }, hours: { ...defaults.hours, ...db.settings.hours } } } }
 }

@@ -18,8 +18,8 @@ export default defineConfig(({ mode }) => ({
             includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
             manifest: {
               id: './',
-              name: 'نواجذ — إدارة عيادات الأسنان',
-              short_name: 'نواجذ',
+              name: 'عيادة الحرانية للأسنان',
+              short_name: 'الحرانية للأسنان',
               description: 'نظام إدارة عيادة أسنان: الاستقبال والمواعيد والملفات الطبية ومخطط الأسنان والفواتير والورديات.',
               lang: 'ar',
               dir: 'rtl',
@@ -36,6 +36,7 @@ export default defineConfig(({ mode }) => ({
               ],
               shortcuts: [
                 { name: 'الاستقبال', url: './#/reception', icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
+                { name: 'المتابعات', url: './#/followups', icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
                 { name: 'المواعيد', url: './#/appointments', icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
                 { name: 'الورديات', url: './#/shifts', icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
               ],
