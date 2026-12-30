@@ -1,6 +1,7 @@
 import { Component, lazy, type ReactNode } from 'react'
 import { HashRouter, MemoryRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Gate, useGate } from './components/Gate'
+import { InstallPrompt } from './components/InstallPrompt'
 import { Layout, PrintHost } from './components/Layout'
 import { Button, ConfirmHost, Empty, Toasts } from './components/ui'
 import { DialogHost } from './dialogs/host'
@@ -67,7 +68,7 @@ function Shell() {
       <Route path="*" element={<Empty title="الصفحة غير موجودة" action={<Button onClick={() => { location.hash = '#/' }}>الرئيسية</Button>} />} />
     </Routes></Boundary></Layout></div>}
     {gate.phase !== 'gone' && <Gate phase={gate.phase} ready={gate.ready} />}
-    <DialogHost /><PrintHost /><ConfirmHost /><Toasts />
+    <DialogHost /><PrintHost /><InstallPrompt /><ConfirmHost /><Toasts />
   </>
 }
 const Router = IS_PREVIEW ? MemoryRouter : HashRouter
